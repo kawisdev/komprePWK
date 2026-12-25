@@ -1,0 +1,13 @@
+Package: komprePWK
+Type: Package
+Title: Pengolahan Nilai Ujian Komprehensif PWK
+Version: 0.1.0
+Authors@R: person("kawisdev", role = c("aut", "cre"), email = "kawisdev@users.noreply.github.com")
+Description: Membaca hasil ujian dari GitHub privat, memeriksa nilai
+    per butir, menghitung capaian tujuh CPL dan menentukan kelulusan
+    berdasarkan nilai total resmi.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: httr2, readxl, stats, utils
+Suggests: gitcreds

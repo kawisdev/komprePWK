@@ -116,6 +116,10 @@ olah <- function(sumber, batas_lulus) {
                      Grade = unit_skor(d[["Grade/10.00"]], 10) / 100)
     if (anyNA(id) || any(id$Nama == "" | id$Email == "" | !grepl("^[0-9]+$", id$NIM)))
       stop("Identitas tidak lengkap di kelas ", k)
+    for (field in c("Started", "Completed", "Duration")) {
+      id[[field]] <- if (field %in% names(d)) trimws(as.character(d[[field]])) else NA_character_
+    }
+    id$Durasi_Detik <- detik_kulon(id$Duration)
     asli <- as.matrix(d[soal])
     strip <- !is.na(asli) & trimws(asli) == "-"
     angka <- asli
@@ -196,7 +200,16 @@ olah <- function(sumber, batas_lulus) {
                Tidak_Lulus = sum(!lulus[ix]), Rerata = mean(nilai[ix]),
                as.list(colMeans(capaian[ix, , drop = FALSE])))
   }))
+  rincian$Bobot_Persen <- 100 * rincian$Jumlah_Soal / length(id_soal)
+  benar <- do.call(cbind, lapply(kelompok, function(idx) {
+    rowSums(unit[, idx, drop = FALSE] == 10L)
+  }))
+  rincian$Jumlah_Benar <- as.vector(t(benar))
+  mahasiswa[paste0("Benar_", cpl)] <- as.data.frame(benar)
+  mahasiswa[paste0("Bobot_", cpl)] <- as.list(unname(jumlah_soal))
   list(mahasiswa = mahasiswa, cpl = rincian, butir = data_long,
-       kelulusan = mahasiswa[c("NIM","Nama","Kelas","Nilai_Total","Batas","Status")],
+       sumber_kelas = vapply(data_clean, function(x) nrow(x$peserta), integer(1)),
+       peta = mapping_cpl[c("ID_AIKEN", "CPL")],
+       kelulusan = mahasiswa,
        validasi = validasi, rekap_kelas = rekap, batas_lulus = batas_lulus)
 }

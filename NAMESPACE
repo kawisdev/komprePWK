@@ -1,2 +1,6 @@
 export(kompre)
 S3method(print,hasil_kompre)
+export(validasi_kompre)
+export(export_powerbi)
+export(export_tableau)
+export(export_excel)
